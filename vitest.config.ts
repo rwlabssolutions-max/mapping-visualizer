@@ -1,12 +1,17 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'path'
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      '@renderer': resolve(__dirname, 'src/renderer')
+    }
+  },
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: [],
-    include: ['src/**/__tests__/**/*.test.ts', 'src/**/__tests__/**/*.test.tsx']
+    include: ['src/**/*.{test,spec}.{ts,tsx}']
   }
 })
