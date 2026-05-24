@@ -60,6 +60,21 @@ app.whenReady().then(() => {
     return { success: true, data }
   })
 
+  ipcMain.handle('import-spec', async () => {
+    const { filePaths, canceled } = await dialog.showOpenDialog({
+      title: 'Import Mapping Spec',
+      filters: [
+        { name: 'Mapping files', extensions: ['md', 'yaml', 'yml', 'json'] },
+        { name: 'All Files', extensions: ['*'] }
+      ],
+      properties: ['openFile']
+    })
+    if (canceled || filePaths.length === 0) return { success: false }
+    const data = readFileSync(filePaths[0], 'utf-8')
+    const ext = filePaths[0].endsWith('.yaml') || filePaths[0].endsWith('.yml') ? 'yaml' : 'md'
+    return { success: true, data, ext }
+  })
+
   createWindow()
 
   app.on('activate', () => {
