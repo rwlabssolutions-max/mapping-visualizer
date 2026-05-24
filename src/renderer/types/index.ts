@@ -99,6 +99,7 @@ export interface QualityCheck {
   field: string
   operator: CheckOperator
   expectedValue: string
+  source: 'golden' | 'spec' | 'manual'
 }
 
 export interface CheckResult {
@@ -126,6 +127,14 @@ export interface ProjectData {
   version: '1.0'
   projectName: string
   sourceText: string
+  goldenText: string
+  pipeline: TransformationStep[]
+  lookupTables: LookupTable[]
+  qualityChecks: QualityCheck[]
+}
+
+export interface ParsedMapping {
+  name: string
   pipeline: TransformationStep[]
   lookupTables: LookupTable[]
   qualityChecks: QualityCheck[]
@@ -138,6 +147,7 @@ declare global {
     electronAPI?: {
       saveProject: (data: string) => Promise<{ success: boolean; filePath?: string }>
       loadProject: () => Promise<{ success: boolean; data?: string }>
+      importSpec: () => Promise<{ success: boolean; data?: string; ext?: string }>
     }
   }
 }

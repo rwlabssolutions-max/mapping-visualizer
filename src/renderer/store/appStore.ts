@@ -5,7 +5,8 @@ import type {
   TransformationStep,
   LookupTable,
   QualityCheck,
-  ProjectData
+  ProjectData,
+  ParsedMapping
 } from '../types'
 
 interface AppState {
@@ -13,13 +14,16 @@ interface AppState {
   sourceText: string
   sourceDocument: FlatDocument
   pipeline: TransformationStep[]
-  currentViewIndex: number  // 0 = source, k = after step k
+  currentViewIndex: number
   lookupTables: LookupTable[]
   qualityChecks: QualityCheck[]
+  goldenText: string
+  currentMode: 'build' | 'verify'
 
-  // Actions
   setProjectName: (name: string) => void
   setSourceText: (text: string) => void
+  setGoldenText: (text: string) => void
+  setMode: (mode: 'build' | 'verify') => void
 
   addStep: (step: TransformationStep) => void
   updateStep: (id: string, step: TransformationStep) => void
@@ -36,9 +40,21 @@ interface AppState {
   updateQualityCheck: (id: string, check: QualityCheck) => void
   removeQualityCheck: (id: string) => void
 
+  applyParsedMapping: (mapping: ParsedMapping) => void
   loadProject: (data: ProjectData) => void
   resetProject: () => void
   exportProject: () => ProjectData
+}
+
+function goldenChecksFromDoc(doc: FlatDocument): QualityCheck[] {
+  return Object.entries(doc).map(([field, value]) => ({
+    id: crypto.randomUUID(),
+    name: `${field} equals golden`,
+    field,
+    operator: 'equals' as const,
+    expectedValue: value === null || value === undefined ? '' : String(value),
+    source: 'golden' as const
+  }))
 }
 
 const DEFAULT_STATE = {
@@ -48,7 +64,9 @@ const DEFAULT_STATE = {
   pipeline: [] as TransformationStep[],
   currentViewIndex: 0,
   lookupTables: [] as LookupTable[],
-  qualityChecks: [] as QualityCheck[]
+  qualityChecks: [] as QualityCheck[],
+  goldenText: '',
+  currentMode: 'build' as const
 }
 
 export const useAppStore = create<AppState>()((set, get) => ({
@@ -59,21 +77,30 @@ export const useAppStore = create<AppState>()((set, get) => ({
   setSourceText: (text) =>
     set({ sourceText: text, sourceDocument: parseDocument(text), currentViewIndex: 0 }),
 
-  addStep: (step) =>
+  setGoldenText: (text) => {
+    const goldenDoc = parseDocument(text)
+    const goldenChecks = goldenChecksFromDoc(goldenDoc)
     set((s) => ({
-      pipeline: [...s.pipeline, step],
-      currentViewIndex: s.pipeline.length + 1
-    })),
+      goldenText: text,
+      qualityChecks: [
+        ...s.qualityChecks.filter((c) => c.source !== 'golden'),
+        ...goldenChecks
+      ]
+    }))
+  },
+
+  setMode: (mode) => set({ currentMode: mode }),
+
+  addStep: (step) =>
+    set((s) => ({ pipeline: [...s.pipeline, step], currentViewIndex: s.pipeline.length + 1 })),
 
   updateStep: (id, step) =>
     set((s) => ({ pipeline: s.pipeline.map((p) => (p.id === id ? step : p)) })),
 
   removeStep: (id) =>
     set((s) => {
-      const idx = s.pipeline.findIndex((p) => p.id === id)
       const next = s.pipeline.filter((p) => p.id !== id)
-      const newView = Math.min(s.currentViewIndex, next.length)
-      return { pipeline: next, currentViewIndex: idx < s.currentViewIndex ? newView : newView }
+      return { pipeline: next, currentViewIndex: Math.min(s.currentViewIndex, next.length) }
     }),
 
   moveStep: (id, direction) =>
@@ -111,6 +138,18 @@ export const useAppStore = create<AppState>()((set, get) => ({
   removeQualityCheck: (id) =>
     set((s) => ({ qualityChecks: s.qualityChecks.filter((c) => c.id !== id) })),
 
+  applyParsedMapping: (mapping) =>
+    set((s) => ({
+      projectName: mapping.name || s.projectName,
+      pipeline: mapping.pipeline,
+      lookupTables: mapping.lookupTables,
+      qualityChecks: [
+        ...s.qualityChecks.filter((c) => c.source === 'golden'),
+        ...mapping.qualityChecks
+      ],
+      currentViewIndex: 0
+    })),
+
   loadProject: (data) =>
     set({
       projectName: data.projectName,
@@ -118,7 +157,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sourceDocument: parseDocument(data.sourceText),
       pipeline: data.pipeline,
       lookupTables: data.lookupTables,
-      qualityChecks: data.qualityChecks,
+      qualityChecks: (data.qualityChecks ?? []).map((c) => ({
+        ...c,
+        source: c.source ?? 'manual'
+      })),
+      goldenText: data.goldenText ?? '',
       currentViewIndex: 0
     }),
 
@@ -130,6 +173,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       version: '1.0' as const,
       projectName: s.projectName,
       sourceText: s.sourceText,
+      goldenText: s.goldenText,
       pipeline: s.pipeline,
       lookupTables: s.lookupTables,
       qualityChecks: s.qualityChecks
