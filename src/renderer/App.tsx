@@ -1,71 +1,89 @@
 import React, { useState } from 'react'
+import { useAppStore } from './store/appStore'
 import Header from './components/Header'
-import SourceDocument from './components/SourceDocument'
-import TransformationPipeline from './components/TransformationPipeline'
-import OutputDocument from './components/OutputDocument'
-import QualityChecks from './components/QualityChecks'
-import LookupStore from './components/LookupStore'
-
-type BottomTab = 'checks' | 'lookup'
+import PipelineSidebar from './components/sidebar/PipelineSidebar'
+import BeforePanel from './components/panels/BeforePanel'
+import StepPanel from './components/panels/StepPanel'
+import AfterPanel from './components/panels/AfterPanel'
+import SourcePasteView from './components/panels/SourcePasteView'
+import FinalStepView from './components/panels/FinalStepView'
+import RuleBuilderModal from './components/RuleBuilderModal'
+import { executeAllSteps } from './utils/transformationEngine'
 
 export default function App(): React.ReactElement {
-  const [activeTab, setActiveTab] = useState<BottomTab>('checks')
+  const { pipeline, sourceDocument, lookupTables, currentViewIndex } = useAppStore()
+  const [showAddStep, setShowAddStep] = useState(false)
+
+  const sourceIsEmpty = Object.keys(sourceDocument).length === 0
+  const isSourceSelected = currentViewIndex === 0
+  const isFinalSelected = currentViewIndex === pipeline.length && pipeline.length > 0
+
+  const snapshots = React.useMemo(
+    () => executeAllSteps(pipeline, sourceDocument, lookupTables),
+    [pipeline, sourceDocument, lookupTables]
+  )
+
+  const renderMain = (): React.ReactElement => {
+    if (isSourceSelected && sourceIsEmpty) {
+      return <SourcePasteView onDone={() => {}} />
+    }
+    if (isFinalSelected) {
+      return (
+        <div className="flex flex-1 overflow-hidden min-h-0">
+          <div className="flex-1 flex overflow-hidden">
+            <FinalStepView />
+          </div>
+        </div>
+      )
+    }
+    if (isSourceSelected) {
+      return (
+        <div className="flex flex-1 overflow-hidden min-h-0">
+          <div className="flex-1 overflow-hidden">
+            <SourcePasteView onDone={() => {}} />
+          </div>
+        </div>
+      )
+    }
+    // Normal step view
+    return (
+      <div className="flex flex-1 overflow-hidden min-h-0">
+        <div className="flex-1 overflow-hidden flex flex-col">
+          <BeforePanel />
+        </div>
+        <div className="w-[38%] overflow-hidden flex flex-col">
+          <StepPanel />
+        </div>
+        <div className="flex-1 overflow-hidden flex flex-col border-l border-slate-200">
+          <AfterPanel />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col h-screen bg-slate-100 overflow-hidden">
-      {/* Top bar */}
       <Header />
-
-      {/* Main three-panel area */}
       <div className="flex flex-1 overflow-hidden min-h-0">
-        {/* Source document — 22% */}
-        <div className="w-[22%] min-w-[200px] overflow-hidden flex flex-col">
-          <SourceDocument />
-        </div>
-
-        {/* Transformation pipeline — 45% */}
-        <div className="flex-1 overflow-hidden flex flex-col">
-          <TransformationPipeline />
-        </div>
-
-        {/* Output document — 33% */}
-        <div className="w-[33%] min-w-[220px] overflow-hidden flex flex-col border-l border-slate-200">
-          <OutputDocument />
+        <PipelineSidebar onAddStep={() => setShowAddStep(true)} />
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+          {renderMain()}
         </div>
       </div>
 
-      {/* Bottom panel — quality checks + lookup store */}
-      <div className="h-64 flex flex-col border-t border-slate-300 bg-white shrink-0">
-        {/* Tab bar */}
-        <div className="flex items-center border-b border-slate-200 bg-slate-50 shrink-0">
-          <button
-            onClick={() => setActiveTab('checks')}
-            className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-              activeTab === 'checks'
-                ? 'border-blue-600 text-blue-700 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            Quality Checks
-          </button>
-          <button
-            onClick={() => setActiveTab('lookup')}
-            className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-              activeTab === 'lookup'
-                ? 'border-blue-600 text-blue-700 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            Lookup Store
-          </button>
-        </div>
-
-        {/* Tab content */}
-        <div className="flex-1 overflow-hidden">
-          {activeTab === 'checks' && <QualityChecks />}
-          {activeTab === 'lookup' && <LookupStore />}
-        </div>
-      </div>
+      {showAddStep && (
+        <RuleBuilderModal
+          step={undefined}
+          availableFields={Object.keys(snapshots[pipeline.length] ?? sourceDocument)}
+          lookupTables={lookupTables}
+          currentDoc={snapshots[pipeline.length] ?? sourceDocument}
+          onSave={step => {
+            useAppStore.getState().addStep(step)
+            setShowAddStep(false)
+          }}
+          onClose={() => setShowAddStep(false)}
+        />
+      )}
     </div>
   )
 }
