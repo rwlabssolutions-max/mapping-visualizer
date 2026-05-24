@@ -1,0 +1,303 @@
+<h2>Combined B1 + B3 — Full design</h2>
+<p class="subtitle">Persistent pipeline sidebar (B1) + Build / Verify mode toggle (B3). Both modes shown side by side. Annotations in <span style="color:#7c3aed;">purple</span> explain design decisions.</p>
+
+<div class="split">
+
+  <!-- BUILD MODE -->
+  <div class="mockup">
+    <div class="mockup-header" style="background:#1e293b;color:#fff;">Build mode — defining the pipeline</div>
+    <div class="mockup-body" style="padding:0;overflow:hidden;">
+      <div style="display:flex;flex-direction:column;height:360px;font-size:9px;background:#f1f5f9;">
+
+        <!-- Header bar -->
+        <div style="background:#1e293b;padding:4px 10px;display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <div style="width:18px;height:18px;background:#2563eb;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:700;">T</div>
+          <span style="color:#fff;font-size:9px;font-weight:700;">My Integration Mapping</span>
+          <!-- mode toggle -->
+          <div style="margin-left:auto;display:flex;background:#0f172a;border-radius:4px;padding:1px;gap:1px;">
+            <span style="background:#2563eb;color:#fff;font-size:7px;padding:2px 8px;border-radius:3px;font-weight:700;cursor:pointer;">Build ●</span>
+            <span style="color:#64748b;font-size:7px;padding:2px 8px;border-radius:3px;cursor:pointer;">Verify</span>
+          </div>
+          <div style="display:flex;gap:4px;margin-left:8px;">
+            <span style="background:#334155;color:#94a3b8;font-size:7px;padding:2px 6px;border-radius:3px;cursor:pointer;">Load</span>
+            <span style="background:#2563eb;color:#fff;font-size:7px;padding:2px 6px;border-radius:3px;cursor:pointer;">Save</span>
+          </div>
+        </div>
+
+        <!-- Body: sidebar + 3 panels -->
+        <div style="flex:1;display:flex;gap:0;overflow:hidden;">
+
+          <!-- SIDEBAR -->
+          <div style="width:110px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:7.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">Pipeline</span>
+              <span style="font-size:10px;color:#2563eb;cursor:pointer;font-weight:700;">+</span>
+            </div>
+            <!-- Steps -->
+            <div style="flex:1;overflow-y:auto;padding:4px;">
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#64748b;cursor:pointer;margin-bottom:1px;">⬚ Source</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#1e40af;background:#dbeafe;border:1px solid #93c5fd;margin-bottom:1px;font-weight:600;cursor:pointer;">● 1 · Full Name</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#475569;cursor:pointer;margin-bottom:1px;">○ 2 · Status Code</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#475569;cursor:pointer;margin-bottom:1px;">○ 3 · Amount ×1.2</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#64748b;cursor:pointer;">◼ Final</div>
+            </div>
+            <!-- Divider + Lookup tables -->
+            <div style="border-top:1px solid #e2e8f0;padding:4px 8px;background:#f8fafc;">
+              <div style="font-size:7px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">Lookup Tables</div>
+              <div style="font-size:7.5px;color:#475569;cursor:pointer;padding:2px 0;">⊞ Status Map</div>
+              <div style="font-size:7px;color:#2563eb;cursor:pointer;margin-top:2px;">+ Add table</div>
+            </div>
+            <!-- Prev / Next -->
+            <div style="border-top:1px solid #e2e8f0;padding:4px;display:flex;justify-content:space-between;background:#f8fafc;">
+              <span style="font-size:8px;background:#e2e8f0;color:#475569;padding:2px 6px;border-radius:3px;cursor:pointer;">◀</span>
+              <span style="font-size:7px;color:#94a3b8;align-self:center;">1 / 3</span>
+              <span style="font-size:8px;background:#e2e8f0;color:#475569;padding:2px 6px;border-radius:3px;cursor:pointer;">▶</span>
+            </div>
+          </div>
+
+          <!-- MAIN 3-PANEL -->
+          <div style="flex:1;display:flex;gap:3px;padding:5px;">
+
+            <!-- Before -->
+            <div style="flex:1;background:#fff;border-radius:5px;border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+              <div style="background:#fafafa;border-bottom:1px solid #e2e8f0;padding:3px 7px;font-size:8px;font-weight:700;color:#64748b;text-transform:uppercase;">Before</div>
+              <div style="padding:5px;flex:1;overflow-y:auto;">
+                <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:3px;padding:2px 4px;margin-bottom:2px;font-size:8px;color:#92400e;">firstName: "Alice"</div>
+                <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:3px;padding:2px 4px;margin-bottom:2px;font-size:8px;color:#92400e;">lastName: "Smith"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">dob: "1990-01-01"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">status: "active"</div>
+                <div style="padding:2px 4px;font-size:8px;color:#94a3b8;">amount: 250</div>
+              </div>
+              <div style="border-top:1px solid #f1f5f9;padding:3px 7px;font-size:7px;color:#94a3b8;">5 fields · 2 used by step</div>
+            </div>
+
+            <!-- Step Detail -->
+            <div style="width:40%;background:#eff6ff;border-radius:5px;border:1.5px solid #3b82f6;display:flex;flex-direction:column;">
+              <div style="background:#dbeafe;border-bottom:1px solid #93c5fd;padding:3px 7px;font-size:8px;font-weight:700;color:#1e40af;">Step 1: Full Name</div>
+              <div style="padding:7px;flex:1;">
+                <div style="font-size:7.5px;color:#3730a3;margin-bottom:3px;">Type: <strong>concat</strong></div>
+                <div style="font-size:7.5px;color:#475569;font-family:monospace;background:#fff;border:1px solid #c7d2fe;border-radius:3px;padding:3px 5px;margin-bottom:5px;">firstName + " " + lastName</div>
+                <div style="font-size:7.5px;color:#475569;margin-bottom:2px;">Separator: <code style="background:#e0e7ff;padding:0 3px;border-radius:2px;">" "</code></div>
+                <div style="margin-top:6px;background:#fff;border:1px solid #93c5fd;border-radius:4px;padding:5px;">
+                  <div style="font-size:7px;color:#64748b;margin-bottom:1px;">Output field</div>
+                  <div style="font-size:8px;font-weight:700;color:#1d4ed8;font-family:monospace;">fullName</div>
+                  <div style="font-size:7px;color:#64748b;margin-top:3px;margin-bottom:1px;">Live preview</div>
+                  <div style="font-size:8px;font-weight:700;color:#166534;font-family:monospace;">"Alice Smith"</div>
+                </div>
+              </div>
+              <div style="border-top:1px solid #bfdbfe;padding:4px 7px;display:flex;gap:4px;">
+                <span style="font-size:7px;background:#dbeafe;color:#1d4ed8;padding:2px 6px;border-radius:3px;cursor:pointer;border:1px solid #93c5fd;">Edit</span>
+                <span style="font-size:7px;color:#94a3b8;padding:2px 6px;border-radius:3px;cursor:pointer;border:1px solid #e2e8f0;">Disable</span>
+                <span style="font-size:7px;color:#dc2626;margin-left:auto;padding:2px 6px;border-radius:3px;cursor:pointer;border:1px solid #fca5a5;">Delete</span>
+              </div>
+            </div>
+
+            <!-- After (Build mode: plain result) -->
+            <div style="flex:1;background:#fff;border-radius:5px;border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+              <div style="background:#f0fdf4;border-bottom:1px solid #bbf7d0;padding:3px 7px;font-size:8px;font-weight:700;color:#166534;text-transform:uppercase;">After</div>
+              <div style="padding:5px;flex:1;overflow-y:auto;">
+                <div style="background:#f0fdf4;border:1.5px solid #4ade80;border-radius:3px;padding:2px 4px;margin-bottom:2px;font-size:8px;color:#166534;font-weight:700;">fullName: "Alice Smith" ✦</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">firstName: "Alice"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">lastName: "Smith"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">dob: "1990-01-01"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">status: "active"</div>
+                <div style="padding:2px 4px;font-size:8px;color:#94a3b8;">amount: 250</div>
+              </div>
+              <div style="border-top:1px solid #f1f5f9;padding:3px 7px;font-size:7px;color:#94a3b8;">6 fields · 1 new this step</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- VERIFY MODE -->
+  <div class="mockup">
+    <div class="mockup-header" style="background:#4c1d95;color:#fff;">Verify mode — actual vs golden</div>
+    <div class="mockup-body" style="padding:0;overflow:hidden;">
+      <div style="display:flex;flex-direction:column;height:360px;font-size:9px;background:#f1f5f9;">
+
+        <!-- Header bar -->
+        <div style="background:#1e293b;padding:4px 10px;display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <div style="width:18px;height:18px;background:#2563eb;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:700;">T</div>
+          <span style="color:#fff;font-size:9px;font-weight:700;">My Integration Mapping</span>
+          <div style="margin-left:auto;display:flex;background:#0f172a;border-radius:4px;padding:1px;gap:1px;">
+            <span style="color:#64748b;font-size:7px;padding:2px 8px;border-radius:3px;cursor:pointer;">Build</span>
+            <span style="background:#7c3aed;color:#fff;font-size:7px;padding:2px 8px;border-radius:3px;font-weight:700;cursor:pointer;">Verify ●</span>
+          </div>
+          <!-- golden doc status -->
+          <div style="background:#1e1b4b;border:1px solid #4c1d95;border-radius:3px;padding:2px 7px;display:flex;align-items:center;gap:3px;">
+            <span style="font-size:7px;color:#a78bfa;">Golden doc:</span>
+            <span style="font-size:7px;color:#10b981;font-weight:700;">loaded ✓</span>
+            <span style="font-size:7px;color:#6366f1;cursor:pointer;margin-left:3px;">replace</span>
+          </div>
+        </div>
+
+        <!-- Summary strip -->
+        <div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:3px 10px;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <span style="font-size:7.5px;font-weight:700;color:#475569;">Final result:</span>
+          <span style="font-size:7.5px;color:#16a34a;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:2px;padding:0 5px;font-weight:700;">✓ 4 pass</span>
+          <span style="font-size:7.5px;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:2px;padding:0 5px;font-weight:700;">✗ 1 fail</span>
+          <span style="font-size:7px;color:#94a3b8;margin-left:4px;">statusCode expected "ACTIVE" got "active"</span>
+          <span style="font-size:7px;color:#2563eb;margin-left:auto;cursor:pointer;">+ Add manual check</span>
+        </div>
+
+        <!-- Body: sidebar + 3 panels -->
+        <div style="flex:1;display:flex;gap:0;overflow:hidden;">
+
+          <!-- SIDEBAR (same as Build) -->
+          <div style="width:110px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:4px 8px;">
+              <span style="font-size:7.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">Pipeline</span>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:4px;">
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#64748b;cursor:pointer;margin-bottom:1px;">⬚ Source</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#5b21b6;background:#ede9fe;border:1px solid #c4b5fd;margin-bottom:1px;font-weight:600;cursor:pointer;">● 1 · Full Name</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;margin-bottom:1px;cursor:pointer;">✗ 2 · Status Code</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#475569;cursor:pointer;margin-bottom:1px;">○ 3 · Amount</div>
+              <div style="padding:3px 6px;border-radius:3px;font-size:8px;color:#64748b;cursor:pointer;">◼ Final</div>
+            </div>
+            <div style="border-top:1px solid #e2e8f0;padding:4px 8px;background:#f8fafc;">
+              <div style="font-size:7px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">Lookup Tables</div>
+              <div style="font-size:7.5px;color:#475569;padding:2px 0;">⊞ Status Map</div>
+            </div>
+            <div style="border-top:1px solid #e2e8f0;padding:4px;display:flex;justify-content:space-between;background:#f8fafc;">
+              <span style="font-size:8px;background:#e2e8f0;color:#475569;padding:2px 6px;border-radius:3px;cursor:pointer;">◀</span>
+              <span style="font-size:7px;color:#94a3b8;align-self:center;">1 / 3</span>
+              <span style="font-size:8px;background:#e2e8f0;color:#475569;padding:2px 6px;border-radius:3px;cursor:pointer;">▶</span>
+            </div>
+          </div>
+
+          <!-- MAIN 3-PANEL (verify mode) -->
+          <div style="flex:1;display:flex;gap:3px;padding:5px;">
+
+            <!-- Before -->
+            <div style="flex:1;background:#fff;border-radius:5px;border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+              <div style="background:#fafafa;border-bottom:1px solid #e2e8f0;padding:3px 7px;font-size:8px;font-weight:700;color:#64748b;text-transform:uppercase;">Before</div>
+              <div style="padding:5px;flex:1;overflow-y:auto;">
+                <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:3px;padding:2px 4px;margin-bottom:2px;font-size:8px;color:#92400e;">firstName: "Alice"</div>
+                <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:3px;padding:2px 4px;margin-bottom:2px;font-size:8px;color:#92400e;">lastName: "Smith"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">dob: "1990-01-01"</div>
+                <div style="padding:2px 4px;margin-bottom:2px;font-size:8px;color:#94a3b8;">status: "active"</div>
+                <div style="padding:2px 4px;font-size:8px;color:#94a3b8;">amount: 250</div>
+              </div>
+            </div>
+
+            <!-- Step (read-only in verify mode) -->
+            <div style="width:36%;background:#faf5ff;border-radius:5px;border:1.5px solid #a78bfa;display:flex;flex-direction:column;">
+              <div style="background:#ede9fe;border-bottom:1px solid #c4b5fd;padding:3px 7px;font-size:8px;font-weight:700;color:#5b21b6;display:flex;justify-content:space-between;align-items:center;">
+                <span>Step 1: Full Name</span>
+                <span style="font-size:7px;background:#ddd6fe;color:#5b21b6;border-radius:2px;padding:0 4px;border:1px solid #c4b5fd;">read-only</span>
+              </div>
+              <div style="padding:7px;flex:1;">
+                <div style="font-size:7.5px;color:#5b21b6;margin-bottom:3px;">concat</div>
+                <div style="font-size:7.5px;color:#475569;font-family:monospace;background:#fff;border:1px solid #ddd6fe;border-radius:3px;padding:3px 5px;margin-bottom:5px;">firstName + " " + lastName</div>
+                <div style="margin-top:6px;background:#fff;border:1px solid #c4b5fd;border-radius:4px;padding:5px;">
+                  <div style="font-size:7px;color:#64748b;margin-bottom:1px;">Output field</div>
+                  <div style="font-size:8px;font-weight:700;color:#5b21b6;font-family:monospace;">fullName</div>
+                  <div style="font-size:7px;color:#64748b;margin-top:3px;margin-bottom:1px;">Computed</div>
+                  <div style="font-size:8px;font-weight:700;color:#166534;font-family:monospace;">"Alice Smith"</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- After: Actual | Golden split -->
+            <div style="flex:1;background:#fff;border-radius:5px;border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+              <!-- split header -->
+              <div style="display:flex;border-bottom:1px solid #e2e8f0;">
+                <div style="flex:1;background:#f0fdf4;border-bottom:1px solid #bbf7d0;padding:3px 5px;font-size:8px;font-weight:700;color:#166534;text-align:center;">Actual</div>
+                <div style="width:1px;background:#e2e8f0;"></div>
+                <div style="flex:1;background:#f5f3ff;border-bottom:1px solid #ddd6fe;padding:3px 5px;font-size:8px;font-weight:700;color:#7c3aed;text-align:center;">Golden</div>
+              </div>
+              <!-- field rows -->
+              <div style="flex:1;overflow-y:auto;padding:4px 5px;">
+                <!-- fullName: PASS -->
+                <div style="display:flex;gap:2px;margin-bottom:2px;align-items:center;">
+                  <div style="flex:1;background:#f0fdf4;border:1px solid #4ade80;border-radius:2px;padding:1px 4px;font-size:7.5px;color:#166534;font-weight:700;">Alice Smith</div>
+                  <span style="font-size:9px;color:#16a34a;font-weight:700;flex-shrink:0;">✓</span>
+                  <div style="flex:1;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:2px;padding:1px 4px;font-size:7.5px;color:#7c3aed;">Alice Smith</div>
+                </div>
+                <!-- firstName: unchanged, no badge -->
+                <div style="display:flex;gap:2px;margin-bottom:2px;align-items:center;">
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#94a3b8;">Alice</div>
+                  <span style="font-size:9px;color:#e2e8f0;flex-shrink:0;">–</span>
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#c4b5fd;">Alice</div>
+                </div>
+                <!-- lastName: unchanged -->
+                <div style="display:flex;gap:2px;margin-bottom:2px;align-items:center;">
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#94a3b8;">Smith</div>
+                  <span style="font-size:9px;color:#e2e8f0;flex-shrink:0;">–</span>
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#c4b5fd;">Smith</div>
+                </div>
+                <!-- dob: unchanged -->
+                <div style="display:flex;gap:2px;margin-bottom:2px;align-items:center;">
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#94a3b8;">1990-01-01</div>
+                  <span style="font-size:9px;color:#e2e8f0;flex-shrink:0;">–</span>
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#c4b5fd;">1990-01-01</div>
+                </div>
+                <!-- status: unchanged -->
+                <div style="display:flex;gap:2px;align-items:center;">
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#94a3b8;">active</div>
+                  <span style="font-size:9px;color:#e2e8f0;flex-shrink:0;">–</span>
+                  <div style="flex:1;padding:1px 4px;font-size:7.5px;color:#c4b5fd;">active</div>
+                </div>
+              </div>
+              <div style="border-top:1px solid #f1f5f9;padding:3px 6px;font-size:7px;display:flex;gap:4px;">
+                <span style="color:#16a34a;font-weight:700;">✓ 4</span>
+                <span style="color:#dc2626;font-weight:700;">✗ 1</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+  <h3 style="margin:0 0 12px 0;">Key design decisions baked in</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+    <div>
+      <div style="font-weight:700;color:#1e293b;margin-bottom:4px;">Sidebar</div>
+      <ul style="margin:0;padding-left:16px;color:#475569;line-height:1.8;">
+        <li>Pipeline steps as a vertical list — click to jump</li>
+        <li>Failing steps get a ✗ red tint in Verify mode</li>
+        <li>Lookup tables live at the bottom of the sidebar</li>
+        <li>Prev / Next nav at the very bottom</li>
+      </ul>
+    </div>
+    <div>
+      <div style="font-weight:700;color:#1e293b;margin-bottom:4px;">Mode toggle</div>
+      <ul style="margin:0;padding-left:16px;color:#475569;line-height:1.8;">
+        <li>Build: step card is editable, After shows single result column</li>
+        <li>Verify: step card is read-only (purple tint), After splits Actual | Golden</li>
+        <li>Golden doc status shown in header when in Verify mode</li>
+        <li>Summary strip (pass/fail count) appears only in Verify mode</li>
+      </ul>
+    </div>
+    <div>
+      <div style="font-weight:700;color:#1e293b;margin-bottom:4px;">Source document</div>
+      <ul style="margin:0;padding-left:16px;color:#475569;line-height:1.8;">
+        <li>Clicking "Source" in sidebar replaces Before panel with a paste textarea</li>
+        <li>Once pasted, it returns to the field list view</li>
+        <li>Supports JSON, flat key=value, key: value</li>
+      </ul>
+    </div>
+    <div>
+      <div style="font-weight:700;color:#1e293b;margin-bottom:4px;">Golden document</div>
+      <ul style="margin:0;padding-left:16px;color:#475569;line-height:1.8;">
+        <li>Paste button in header (Verify mode only)</li>
+        <li>Parsed same formats as source doc</li>
+        <li>All fields auto-become checks (equals operator)</li>
+        <li>Manual checks can still be added on top</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px;">Does this combined design feel right? Tell me anything that seems off — panels too narrow, mode concept wrong, sidebar in the wrong place, something missing entirely. Once you're happy we'll move into the full spec.</p>
