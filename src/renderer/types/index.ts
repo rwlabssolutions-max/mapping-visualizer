@@ -134,7 +134,7 @@ export interface ProjectData {
 }
 
 export interface ParsedMapping {
-  name: string
+  name?: string
   pipeline: TransformationStep[]
   lookupTables: LookupTable[]
   qualityChecks: QualityCheck[]

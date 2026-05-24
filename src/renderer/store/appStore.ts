@@ -145,25 +145,29 @@ export const useAppStore = create<AppState>()((set, get) => ({
       lookupTables: mapping.lookupTables,
       qualityChecks: [
         ...s.qualityChecks.filter((c) => c.source === 'golden'),
-        ...mapping.qualityChecks
+        ...mapping.qualityChecks.map((c) => ({ ...c, source: (c.source ?? 'spec') as const }))
       ],
       currentViewIndex: 0
     })),
 
-  loadProject: (data) =>
+  loadProject: (data) => {
+    const goldenText = data.goldenText ?? ''
+    const goldenDoc = parseDocument(goldenText)
+    const goldenChecks = goldenChecksFromDoc(goldenDoc)
+    const nonGoldenChecks = (data.qualityChecks ?? [])
+      .filter((c) => c.source !== 'golden')
+      .map((c) => ({ ...c, source: (c.source ?? 'manual') as const }))
     set({
       projectName: data.projectName,
       sourceText: data.sourceText,
       sourceDocument: parseDocument(data.sourceText),
       pipeline: data.pipeline,
       lookupTables: data.lookupTables,
-      qualityChecks: (data.qualityChecks ?? []).map((c) => ({
-        ...c,
-        source: c.source ?? 'manual'
-      })),
-      goldenText: data.goldenText ?? '',
+      qualityChecks: goldenText ? [...nonGoldenChecks, ...goldenChecks] : nonGoldenChecks,
+      goldenText,
       currentViewIndex: 0
-    }),
+    })
+  },
 
   resetProject: () => set({ ...DEFAULT_STATE, sourceDocument: {} }),
 
