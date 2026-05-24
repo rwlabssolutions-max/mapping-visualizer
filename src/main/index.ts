@@ -64,7 +64,7 @@ app.whenReady().then(() => {
     const { filePaths, canceled } = await dialog.showOpenDialog({
       title: 'Import Mapping Spec',
       filters: [
-        { name: 'Mapping files', extensions: ['md', 'yaml', 'yml', 'json'] },
+        { name: 'Mapping files', extensions: ['md', 'yaml', 'yml'] },
         { name: 'All Files', extensions: ['*'] }
       ],
       properties: ['openFile']
